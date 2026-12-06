@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>賃貸 vs 購入 損益分岐点分析（日本向け）</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+<div class="max-w-5xl mx-auto px-4 py-8">
+  <h1 class="text-2xl font-bold text-gray-800 mb-2">賃貸 vs 購入 損益分岐点分析（日本向け）</h1>
+  <p class="text-gray-500 text-sm mb-6">月次コスト比較と損益分岐年数をシミュレーション</p>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
+    <!-- 賃貸側 -->
+    <div class="bg-white rounded-xl shadow p-5">
+      <h2 class="font-semibold text-blue-700 mb-3 flex items-center gap-2">
+        <span class="bg-blue-100 text-blue-700 text-xs px-2 py-0.5 rounded-full">賃貸</span>
+      </h2>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1" for="rent">月額家賃（万円）</label>
+          <input id="rent" type="number" min="0" step="0.5" value="12"
+            class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1" for="keyMoney">礼金（万円・初回のみ）</label>
+          <input id="keyMoney" type="number" min="0" step="1" value="12"
+            class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1" for="renewalFee">更新料（万円・2年毎）</label>
+          <input id="renewalFee" type="number" min="0" step="0.5" value="12"
+            class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1" for="rentInsurance">家賃保険（円/月）</label>
+          <input id="rentInsurance" type="number" min="0" step="100" value="1500"
+            class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1" for="rentRiseRate">家賃上昇率（%/年）</label>
+          <input id="rentRiseRate" type="number" min="-5" max="10" step="0.1" value="0.5"
+            class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+        </div>
+      </div>
+    </div>
+
+    <!-- 購入側 -->
+    <div class="bg-white rounded-xl shadow p-5">
+      <h2 class="font-semibold text-green-700 mb-3 flex items-center gap-2">
+        <span class="bg-green-100 text-green-700 text-xs px-2 py-0.5 rounded-full">購入</span>
+      </h2>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1" for="propertyPrice">物件価格（万円）</label>
+          <input id="propertyPrice" type="number" min="0" step="100" value="5000"
+            class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-400">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1" for="downPayment">頭金（万円）</label>
+          <input id="downPayment" type="number" min="0" step="100" value="1000"
+            class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-400">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1" for="loanRate">ローン金利（%/年）</label>
+          <input id="loanRate" type="number" min="0" max="10" step="0.01" value="0.5"
+            class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-400">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1" for="loanYears">ローン返済期間（年）</label>
+          <input id="loanYears" type="number" min="1" max="50" step="1" value="35"
+            class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-400">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1" for="propertyTax">固定資産税（万円/年）</label>
+          <input id="propertyTax" type="number" min="0" step="1" value="15"
+            class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-400">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1" for="repairFund">修繕積立・管理費（円/月）</label>
+          <input id="repairFund" type="number" min="0" step="1000" value="30000"
+            class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-400">
+        </div>
+      </div>
+    </div>
+
+    <!-- 設定・結果 -->
+    <div class="bg-white rounded-xl shadow p-5">
+      <h2 class="font-semibold text-gray-700 mb-3">設定・結果</h2>
+      <div class="space-y-3 mb-4">
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1" for="analysisYears">分析期間（年）</label>
+          <input id="analysisYears" type="number" min="1" max="50" step="1" value="40"
+            class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1" for="propertyValueSlider">資産価値変動率（%/年）</label>
+          <input id="propertyValueSlider" type="range" min="-2" max="2" step="0.1" value="0"
+            class="w-full accent-purple-500" oninput="document.getElementById('propertyValueDisplay').textContent=this.value+'%'">
+          <span id="propertyValueDisplay" class="text-xs text-purple-600 font-semibold">0%</span>
+        </div>
+      </div>
+      <button onclick="calculate()" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-lg py-2 text-sm transition mb-4">分析する</button>
+      <div id="resultSummary" class="text-sm text-gray-500">分析ボタンを押してください</div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-xl shadow p-5">
+    <h2 class="font-semibold text-gray-700 mb-4">累計コスト比較チャート</h2>
+    <div class="overflow-x-auto">
+      <canvas id="chart" width="720" height="300" class="block mx-auto"></canvas>
+    </div>
+    <div class="flex justify-center gap-6 mt-3 text-sm">
+      <span class="flex items-center gap-1"><span class="inline-block w-5 h-0.5 bg-blue-500"></span> 賃貸累計コスト</span>
+      <span class="flex items-center gap-1"><span class="inline-block w-5 h-0.5 bg-green-500"></span> 購入累計コスト（資産価値控除後）</span>
+    </div>
+  </div>
+</div>
+
+<script>
+function escapeHtml(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function fmt(man) {
+  if (man >= 10000) return (man / 10000).toFixed(1) + '億円';
+  return Math.round(man) + '万円';
+}
+
+function calcMonthlyPayment(principal, annualRate, months) {
+  if (annualRate === 0) return principal / months;
+  const r = annualRate / 100 / 12;
+  return principal * r * Math.pow(1 + r, months) / (Math.pow(1 + r, months) - 1);
+}
+
+function calculate() {
+  const rent10k = parseFloat(document.getElementById('rent').value) || 0;
+  const keyMoney = parseFloat(document.getElementById('keyMoney').value) || 0;
+  const renewalFee = parseFloat(document.getElementById('renewalFee').value) || 0;
+  const rentInsurance = parseFloat(document.getElementById('rentInsurance').value) || 0;
+  const rentRiseRate = parseFloat(document.getElementById('rentRiseRate').value) || 0;
+  const propertyPrice = parseFloat(document.getElementById('propertyPrice').value) || 0;
+  const downPayment = parseFloat(document.getElementById('downPayment').value) || 0;
+  const loanRate = parseFloat(document.getElementById('loanRate').value) || 0;
+  const loanYears = parseInt(document.getElementById('loanYears').value) || 35;
+  const propertyTax = parseFloat(document.getElementById('propertyTax').value) || 0;
+  const repairFund = parseFloat(document.getElementById('repairFund').value) || 0;
+  const analysisYears = parseInt(document.getElementById('analysisYears').value) || 40;
+  const propertyValueRate = parseFloat(document.getElementById('propertyValueSlider').value) || 0;
+
+  const loanAmount = propertyPrice - downPayment;
+  const monthlyPayment = calcMonthlyPayment(loanAmount, loanRate, loanYears * 12);
+
+  // 購入初期費用（物件価格の5%想定）
+  const purchaseInitialCost = propertyPrice * 0.05;
+
+  const rentCumulative = [], buyCumulative = [];
+  let rentTotal = keyMoney, buyTotal = downPayment + purchaseInitialCost;
+  let currentPropertyValue = propertyPrice;
+  let currentRent = rent10k;
+
+  for (let y = 1; y <= analysisYears; y++) {
+    // 賃貸年間コスト
+    const rentAnnual = currentRent * 12 + rentInsurance * 12 / 10000 + (y % 2 === 0 ? renewalFee : 0);
+    rentTotal += rentAnnual;
+    rentCumulative.push(rentTotal);
+    currentRent *= (1 + rentRiseRate / 100);
+
+    // 購入年間コスト
+    const loanAnnual = y <= loanYears ? monthlyPayment * 12 : 0;
+    const buyAnnual = loanAnnual + propertyTax + repairFund * 12 / 10000;
+    buyTotal += buyAnnual;
+    currentPropertyValue *= (1 + propertyValueRate / 100);
+    // 純コスト = 累計支出 - 現在の資産価値（売却可能分）
+    const netBuyCost = buyTotal - currentPropertyValue;
+    buyCumulative.push(netBuyCost);
+  }
+
+  // 損益分岐点
+  let breakevenYear = null;
+  for (let i = 0; i < analysisYears; i++) {
+    if (buyCumulative[i] <= rentCumulative[i]) {
+      breakevenYear = i + 1;
+      break;
+    }
+  }
+
+  const finalRent = rentCumulative[analysisYears - 1];
+  const finalBuy = buyCumulative[analysisYears - 1];
+  const diff = Math.abs(finalRent - finalBuy);
+  const cheaper = finalBuy < finalRent ? '購入' : '賃貸';
+
+  document.getElementById('resultSummary').innerHTML = `
+    <div class="space-y-2">
+      ${breakevenYear ? `<div class="bg-yellow-50 border border-yellow-200 rounded-lg p-3 text-center">
+        <p class="text-xs text-yellow-600 font-medium">損益分岐点</p>
+        <p class="text-2xl font-bold text-yellow-700">${escapeHtml(String(breakevenYear))}年目</p>
+      </div>` : `<div class="bg-red-50 rounded-lg p-2 text-center text-red-600 text-xs">分析期間内に分岐点なし</div>`}
+      <div class="bg-blue-50 rounded-lg p-2">
+        <p class="text-xs text-blue-500">賃貸${analysisYears}年累計</p>
+        <p class="font-bold text-blue-700">${escapeHtml(fmt(finalRent))}</p>
+      </div>
+      <div class="bg-green-50 rounded-lg p-2">
+        <p class="text-xs text-green-500">購入${analysisYears}年純コスト</p>
+        <p class="font-bold text-green-700">${escapeHtml(fmt(finalBuy))}</p>
+      </div>
+      <div class="text-xs text-gray-500 text-center">
+        ${escapeHtml(String(analysisYears))}年後は<strong>${escapeHtml(cheaper)}</strong>が${escapeHtml(fmt(diff))}お得
+      </div>
+    </div>
+  `;
+
+  drawChart(rentCumulative, buyCumulative, analysisYears, breakevenYear);
+  saveInputs();
+}
+
+function drawChart(rentData, buyData, years, breakevenYear) {
+  const canvas = document.getElementById('chart');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const PAD = { top: 20, right: 20, bottom: 40, left: 80 };
+  const plotW = W - PAD.left - PAD.right;
+  const plotH = H - PAD.top - PAD.bottom;
+
+  const allVals = [...rentData, ...buyData];
+  const maxVal = Math.max(...allVals);
+  const minVal = Math.min(0, ...allVals);
+  const range = maxVal - minVal || 1;
+
+  const xOf = i => PAD.left + ((i + 1) / years) * plotW;
+  const yOf = v => PAD.top + plotH - ((v - minVal) / range) * plotH;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // Grid
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(PAD.left, PAD.top, plotW, plotH);
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = PAD.top + (plotH / 4) * i;
+    ctx.beginPath(); ctx.moveTo(PAD.left, y); ctx.lineTo(PAD.left + plotW, y); ctx.stroke();
+    const v = maxVal - (maxVal / 4) * i;
+    ctx.fillStyle = '#94a3b8'; ctx.font = '11px sans-serif'; ctx.textAlign = 'right';
+    ctx.fillText((v >= 10000 ? (v / 10000).toFixed(0) + '億' : Math.round(v) + '万'), PAD.left - 5, y + 4);
+  }
+
+  // Breakeven line
+  if (breakevenYear) {
+    const bx = xOf(breakevenYear - 1);
+    ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(bx, PAD.top); ctx.lineTo(bx, PAD.top + plotH); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#f59e0b'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('分岐' + breakevenYear + '年', bx, PAD.top + 14);
+  }
+
+  // X axis labels
+  const step = Math.ceil(years / 10);
+  ctx.fillStyle = '#94a3b8'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+  for (let y = step; y <= years; y += step) {
+    const x = xOf(y - 1);
+    ctx.fillText(y + '年', x, PAD.top + plotH + 18);
+  }
+
+  // Lines
+  const drawLine = (data, color) => {
+    ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.beginPath();
+    data.forEach((v, i) => { const x = xOf(i), y = yOf(v); i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); });
+    ctx.stroke();
+  };
+
+  // Zero line
+  if (minVal < 0) {
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1; ctx.setLineDash([2, 2]);
+    ctx.beginPath(); ctx.moveTo(PAD.left, yOf(0)); ctx.lineTo(PAD.left + plotW, yOf(0)); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  drawLine(rentData, '#3b82f6');
+  drawLine(buyData, '#22c55e');
+}
+
+function saveInputs() {
+  const fields = ['rent','keyMoney','renewalFee','rentInsurance','rentRiseRate','propertyPrice','downPayment','loanRate','loanYears','propertyTax','repairFund','analysisYears'];
+  const d = {};
+  fields.forEach(id => { d[id] = document.getElementById(id).value; });
+  d.propertyValueSlider = document.getElementById('propertyValueSlider').value;
+  localStorage.setItem('rent-vs-buy', JSON.stringify(d));
+}
+
+function loadInputs() {
+  try {
+    const d = JSON.parse(localStorage.getItem('rent-vs-buy') || '{}');
+    ['rent','keyMoney','renewalFee','rentInsurance','rentRiseRate','propertyPrice','downPayment','loanRate','loanYears','propertyTax','repairFund','analysisYears'].forEach(id => {
+      if (d[id] !== undefined) document.getElementById(id).value = d[id];
+    });
+    if (d.propertyValueSlider !== undefined) {
+      document.getElementById('propertyValueSlider').value = d.propertyValueSlider;
+      document.getElementById('propertyValueDisplay').textContent = d.propertyValueSlider + '%';
+    }
+  } catch(e) {}
+}
+
+loadInputs();
+calculate();
+</script>
+</body>
+</html>
